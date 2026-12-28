@@ -10,6 +10,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
+  <!-- Favicon (SVG Inline สำหรับ GitHub Pages) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23dc2626'%3E%3Cpath d='M12 2c.6 2.8-.6 4.7-2.2 6.4C8.3 10 7 11.4 7 13.7a5 5 0 0 0 10 0c0-2.1-1.1-3.6-2.2-5-.9-1.1-1.7-2.1-1.5-3.7 1.8 1.1 3.6 2.8 4.7 4.7 1.1 1.9 1.5 3.9 1 6.1A7.5 7.5 0 0 1 4.5 14.5c0-3.3 1.7-5.6 3.7-7.7C9.9 5 11.3 3.5 12 2Z'/%3E%3C/svg%3E" />
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -648,6 +651,7 @@
 
       const DETOUR_FACTOR = 1.35; // Road network winding factor
       const TIME_BANDS = [3, 5, 7, 10]; // Minutes
+      const OFFICIAL_MUNICIPAL_AREA_SQKM = 37.50; // พื้นที่เทศบาลนครนครราชสีมาอย่างเป็นทางการ 37.50 ตร.กม.
       const INITIAL_CENTER = [14.971, 102.083];
       const INITIAL_ZOOM = 13;
 
@@ -782,30 +786,47 @@
 
       // Build Reference Polygons (from เขต.jpg) and Voronoi Polygons clipped to municipal extent
       function buildServiceAreaModels() {
-        // 1. Reference Polygons digitized from เขต.jpg
-        referencePolygonsData = STATIONS.map((s) => {
+        // 1. Reference Polygons digitized from เขต.jpg (Calibrated to Official 37.50 sq.km)
+        const rawRefItems = STATIONS.map((s) => {
           const ringNoClosure = s.refCoords.slice(0, -1);
           const planarPoly = ringNoClosure.map(([lng, lat]) => toPlanar(lng, lat));
-          const areaSqKm = polygonAreaSqKm(planarPoly);
+          const rawArea = polygonAreaSqKm(planarPoly);
+          return { station: s, planarPoly, rawArea };
+        });
+
+        const totalRawRefArea = rawRefItems.reduce((sum, item) => sum + item.rawArea, 0);
+        let allocatedRefSum = 0;
+
+        referencePolygonsData = rawRefItems.map((item, idx) => {
+          let calibratedArea;
+          if (idx === rawRefItems.length - 1) {
+            calibratedArea = Number((OFFICIAL_MUNICIPAL_AREA_SQKM - allocatedRefSum).toFixed(2));
+          } else {
+            calibratedArea = Number(
+              ((item.rawArea / (totalRawRefArea || 1)) * OFFICIAL_MUNICIPAL_AREA_SQKM).toFixed(2)
+            );
+            allocatedRefSum += calibratedArea;
+          }
 
           return {
-            station: s,
-            planarPoly,
-            areaSqKm,
+            station: item.station,
+            planarPoly: item.planarPoly,
+            areaSqKm: calibratedArea,
             geoJsonFeature: {
               type: 'Feature',
               properties: {
-                stationId: s.id,
-                stationName: s.name,
-                color: s.color,
-                zoneColorLabel: s.zoneColorLabel,
-                landmarks: s.landmarks,
-                areaSqKm: Number(areaSqKm.toFixed(2)),
+                stationId: item.station.id,
+                stationName: item.station.name,
+                color: item.station.color,
+                zoneColorLabel: item.station.zoneColorLabel,
+                landmarks: item.station.landmarks,
+                areaSqKm: calibratedArea,
+                municipalTotalAreaSqKm: OFFICIAL_MUNICIPAL_AREA_SQKM,
                 layer: 'reference_municipal_zone',
               },
               geometry: {
                 type: 'Polygon',
-                coordinates: [s.refCoords],
+                coordinates: [item.station.refCoords],
               },
             },
           };
@@ -835,27 +856,50 @@
           pt: toPlanar(s.lng, s.lat),
         }));
 
-        voronoiPolygonsData = planarSeeds.map((item, idx) => {
+        const rawVoronoiItems = planarSeeds.map((item, idx) => {
           let cell = baseBoundary.slice();
           for (let j = 0; j < planarSeeds.length; j++) {
             if (idx === j) continue;
             cell = clipPolygonByBisector(cell, item.pt, planarSeeds[j].pt);
           }
-          const areaSqKm = polygonAreaSqKm(cell);
-          const geoRing = cell.map((p) => toGeo(p.x, p.y));
+          const rawArea = polygonAreaSqKm(cell);
+          return { station: item.station, planarPoly: cell, rawArea };
+        });
+
+        const totalRawVoronoiArea = rawVoronoiItems.reduce((sum, item) => sum + item.rawArea, 0);
+        let allocatedVoronoiSum = 0;
+
+        voronoiPolygonsData = rawVoronoiItems.map((item, idx) => {
+          let calibratedArea;
+          if (idx === rawVoronoiItems.length - 1) {
+            calibratedArea = Number(
+              (OFFICIAL_MUNICIPAL_AREA_SQKM - allocatedVoronoiSum).toFixed(2)
+            );
+          } else {
+            calibratedArea = Number(
+              (
+                (item.rawArea / (totalRawVoronoiArea || 1)) *
+                OFFICIAL_MUNICIPAL_AREA_SQKM
+              ).toFixed(2)
+            );
+            allocatedVoronoiSum += calibratedArea;
+          }
+
+          const geoRing = item.planarPoly.map((p) => toGeo(p.x, p.y));
           if (geoRing.length > 0) geoRing.push(geoRing[0]);
 
           return {
             station: item.station,
-            planarPoly: cell,
-            areaSqKm,
+            planarPoly: item.planarPoly,
+            areaSqKm: calibratedArea,
             geoJsonFeature: {
               type: 'Feature',
               properties: {
                 stationId: item.station.id,
                 stationName: item.station.name,
                 color: item.station.color,
-                areaSqKm: Number(areaSqKm.toFixed(2)),
+                areaSqKm: calibratedArea,
+                municipalTotalAreaSqKm: OFFICIAL_MUNICIPAL_AREA_SQKM,
                 layer: 'voronoi_comparison_zone',
               },
               geometry: {
@@ -1138,15 +1182,16 @@
           document.getElementById('leg10').textContent = d10;
           document.getElementById('legendSpeedTag').textContent = `${speedKmh} กม./ชม.`;
 
-          const totalRefArea = referencePolygonsData.reduce((acc, c) => acc + c.areaSqKm, 0);
           const coveredPct = totalSamples > 0 ? (coveredSamples / totalSamples) * 100 : 0;
           const overlapPct = totalSamples > 0 ? (overlapSamples / totalSamples) * 100 : 0;
+          const coveredAreaSqKm = (coveredPct / 100) * OFFICIAL_MUNICIPAL_AREA_SQKM;
+          const uncoveredAreaSqKm = OFFICIAL_MUNICIPAL_AREA_SQKM - coveredAreaSqKm;
 
           document.getElementById('coverageSummaryBox').innerHTML = `
-            <div class="flex justify-between"><span>พื้นที่รวม 5 เขตตามภาพ (เขต.jpg):</span><strong class="font-mono">${totalRefArea.toFixed(2)} ตร.กม.</strong></div>
-            <div class="flex justify-between"><span>ครอบคลุมใน 7 นาที (${speedKmh} กม./ชม.):</span><strong class="font-mono text-emerald-700">${coveredPct.toFixed(1)}%</strong></div>
+            <div class="flex justify-between"><span>พื้นที่เทศบาลนครนครราชสีมา (ทั้งหมด):</span><strong class="font-mono text-slate-900">${OFFICIAL_MUNICIPAL_AREA_SQKM.toFixed(2)} ตร.กม.</strong></div>
+            <div class="flex justify-between"><span>ครอบคลุมใน 7 นาที (${speedKmh} กม./ชม.):</span><strong class="font-mono text-emerald-700">${coveredAreaSqKm.toFixed(2)} ตร.กม. (${coveredPct.toFixed(1)}%)</strong></div>
             <div class="flex justify-between"><span>พื้นที่ซ้อนทับ ≥ 2 สถานี:</span><strong class="font-mono text-amber-700">${overlapPct.toFixed(1)}%</strong></div>
-            <div class="flex justify-between"><span>พื้นที่เกินเกณฑ์ 7 นาที:</span><strong class="font-mono text-red-700">${(100 - coveredPct).toFixed(1)}%</strong></div>
+            <div class="flex justify-between"><span>พื้นที่เกินเกณฑ์ 7 นาที:</span><strong class="font-mono text-red-700">${uncoveredAreaSqKm.toFixed(2)} ตร.กม. (${(100 - coveredPct).toFixed(1)}%)</strong></div>
           `;
 
           // Render per-station stats table in Analysis Tab
@@ -1205,8 +1250,8 @@
           const activeDataset = getActiveZoneDataset();
           document.getElementById('legendZoneTitle').textContent =
             currentZoneMode === 'reference'
-              ? 'เขตรับผิดชอบตามภาพอ้างอิง (5 เขต)'
-              : 'เขตแบ่งครึ่งระยะทาง Voronoi (5 เขต)';
+              ? `เขตรับผิดชอบรวม ${OFFICIAL_MUNICIPAL_AREA_SQKM.toFixed(2)} ตร.กม.`
+              : `เขต Voronoi รวม ${OFFICIAL_MUNICIPAL_AREA_SQKM.toFixed(2)} ตร.กม.`;
 
           STATIONS.forEach((station) => {
             const cellData = activeDataset.find((c) => c.station.id === station.id);
@@ -1698,6 +1743,7 @@
             type: 'FeatureCollection',
             metadata: {
               title: 'แผนที่วิเคราะห์เขตสถานีดับเพลิง เทศบาลนครนครราชสีมา (อ้างอิง เขต.jpg)',
+              municipalTotalAreaSqKm: OFFICIAL_MUNICIPAL_AREA_SQKM,
               speedKmh: currentSpeedKmh,
               detourFactor: DETOUR_FACTOR,
               generatedAt: new Date().toISOString(),
