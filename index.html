@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>แผนที่วิเคราะห์เขตสถานีดับเพลิง เทศบาลนครนครราชสีมา</title>
+  <title>แผนที่แสดงเขตสถานีดับเพลิงและวิเคราะห์เวลาปฏิบัติการ</title>
 
   <!-- Google Fonts: Noto Sans Thai & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -125,43 +125,15 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">
-            แผนที่วิเคราะห์เขตสถานีดับเพลิง เทศบาลนครนครราชสีมา
+            แผนที่แสดงเขตสถานีดับเพลิงและวิเคราะห์เวลาปฏิบัติการ
           </h1>
           <p class="text-[11px] text-slate-300 truncate">
-            แนวเขตรับผิดชอบอ้างอิงตามภาพแผนที่เทศบาลฯ • วิเคราะห์เวลาเข้าถึงจุดเกิดเหตุ (Response Time ≤ 7 นาที)
+            เทศบาลนครนครราชสีมา (พื้นที่ 37.50 ตร.กม.) • วิเคราะห์เวลาเข้าถึงจุดเกิดเหตุ (Response Time ≤ 7 นาที)
           </p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <!-- Upload KMZ/KML Button -->
-        <label
-          for="kmzFileInput"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 text-xs font-bold shadow transition cursor-pointer"
-          title="นำเข้าไฟล์ .kmz หรือ .kml เพื่อแสดงแนวเขตจริงเปรียบเทียบ"
-        >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M12 3v12m0-12 4 4m-4-4-4 4" />
-          </svg>
-          <span class="hidden md:inline">นำเข้า .KMZ/.KML</span>
-          <span class="md:hidden">KMZ</span>
-        </label>
-        <input id="kmzFileInput" type="file" accept=".kmz,.kml" class="hidden" />
-
-        <!-- Export GeoJSON Button -->
-        <button
-          id="exportGeoJsonBtn"
-          type="button"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white text-xs font-semibold shadow transition cursor-pointer"
-          title="ดาวน์โหลดข้อมูลแผนที่เป็นไฟล์ GeoJSON"
-        >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M7 10l5 5 5-5M12 15V3" />
-          </svg>
-          <span class="hidden sm:inline">ส่งออก GeoJSON</span>
-          <span class="sm:hidden">GeoJSON</span>
-        </button>
-
         <!-- Toggle Sidebar Button -->
         <button
           id="sidebarToggleBtn"
@@ -188,316 +160,499 @@
           id="incidentCard"
           class="absolute top-3 left-3 right-3 sm:right-auto sm:w-80 z-20 bg-white/95 backdrop-blur rounded-xl border border-slate-200 shadow-lg p-3 text-xs transition"
         >
-          <div class="flex items-center justify-between gap-2 mb-1">
+          <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 font-bold text-slate-800">
               <span class="w-2 h-2 rounded-full bg-red-600 animate-ping"></span>
               <span>วิเคราะห์จุดเกิดเหตุบนแผนที่</span>
             </div>
-            <button
-              id="clearIncidentBtn"
-              type="button"
-              class="hidden text-[11px] text-slate-500 hover:text-red-600 font-semibold cursor-pointer"
-            >
-              ล้างหมุด
-            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                id="clearIncidentBtn"
+                type="button"
+                class="hidden text-[11px] text-slate-500 hover:text-red-600 font-semibold cursor-pointer"
+              >
+                ล้างหมุด
+              </button>
+              <button
+                id="toggleIncidentCardBtn"
+                type="button"
+                class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 text-[10px] font-bold transition cursor-pointer"
+                title="ซ่อน/แสดง การ์ดวิเคราะห์จุดเกิดเหตุ"
+              >
+                ซ่อน
+              </button>
+            </div>
           </div>
-          <div id="incidentContent" class="text-slate-600 leading-relaxed">
+          <div id="incidentContent" class="mt-1.5 text-slate-600 leading-relaxed">
             คลิกที่ตำแหน่งใดก็ได้บนแผนที่ เพื่อคำนวณสถานีดับเพลิงที่ใกล้ที่สุด ระยะทางถนนจริง (Detour 1.35x) และเวลาเข้าถึงจุดเกิดเหตุ
           </div>
         </div>
 
         <!-- Floating Legend Card (Bottom Left) -->
-        <div class="hidden sm:block absolute bottom-6 left-3 z-20 bg-white/95 backdrop-blur rounded-xl border border-slate-200 shadow-lg p-3 w-64 text-xs">
-          <div class="flex items-center justify-between mb-2">
-            <span class="font-bold text-slate-800">คำอธิบายสัญลักษณ์</span>
-            <span id="legendSpeedTag" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200">
-              40 กม./ชม.
-            </span>
+        <div
+          id="legendCard"
+          class="hidden sm:block absolute bottom-6 left-3 z-20 bg-white/95 backdrop-blur rounded-xl border border-slate-200 shadow-lg p-3 w-64 text-xs transition"
+        >
+          <div class="flex items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="font-bold text-slate-800 truncate">คำอธิบายสัญลักษณ์</span>
+              <span id="legendSpeedTag" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200 shrink-0">
+                40 กม./ชม.
+              </span>
+            </div>
+            <button
+              id="toggleLegendCardBtn"
+              type="button"
+              class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 text-[10px] font-bold transition cursor-pointer shrink-0"
+              title="ซ่อน/แสดง คำอธิบายสัญลักษณ์"
+            >
+              ซ่อน
+            </button>
           </div>
 
-          <div class="space-y-1.5 mb-2.5 text-[11px]">
-            <div class="flex items-center gap-2">
-              <span class="w-4 h-0 border-t-2 border-dashed border-slate-500 inline-block"></span>
-              <span class="text-slate-600">3 นาที (<span id="leg3">1.48</span> กม. รัศมีตรง)</span>
+          <div id="legendCardBody" class="mt-2">
+            <div class="space-y-1.5 mb-2.5 text-[11px]">
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-0 border-t-2 border-dashed border-slate-500 inline-block"></span>
+                <span class="text-slate-600">3 นาที (<span id="leg3">1.48</span> กม. รัศมีตรง)</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-0 border-t-2 border-dotted border-slate-600 inline-block"></span>
+                <span class="text-slate-600">5 นาที (<span id="leg5">2.47</span> กม. รัศมีตรง)</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-1 rounded bg-red-600 inline-block"></span>
+                <span class="font-bold text-red-700">7 นาที มาตรฐาน (<span id="leg7">3.46</span> กม.)</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-0 border-t border-dashed border-slate-400 inline-block"></span>
+                <span class="text-slate-600">10 นาที (<span id="leg10">4.94</span> กม. รัศมีตรง)</span>
+              </div>
             </div>
-            <div class="flex items-center gap-2">
-              <span class="w-4 h-0 border-t-2 border-dotted border-slate-600 inline-block"></span>
-              <span class="text-slate-600">5 นาที (<span id="leg5">2.47</span> กม. รัศมีตรง)</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="w-4 h-1 rounded bg-red-600 inline-block"></span>
-              <span class="font-bold text-red-700">7 นาที มาตรฐาน (<span id="leg7">3.46</span> กม.)</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="w-4 h-0 border-t border-dashed border-slate-400 inline-block"></span>
-              <span class="text-slate-600">10 นาที (<span id="leg10">4.94</span> กม. รัศมีตรง)</span>
-            </div>
-          </div>
 
-          <div class="border-t border-slate-200 pt-2">
-            <div id="legendZoneTitle" class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
-              เขตรับผิดชอบตามภาพอ้างอิง (5 เขต)
+            <div class="border-t border-slate-200 pt-2">
+              <div id="legendZoneTitle" class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                เขตรับผิดชอบตามภาพอ้างอิง (5 เขต)
+              </div>
+              <div id="legendStationList" class="space-y-1 text-[11px]"></div>
             </div>
-            <div id="legendStationList" class="space-y-1 text-[11px]"></div>
           </div>
         </div>
 
-        <!-- Toast Notification -->
+        <!-- Toast Feedback -->
         <div
           id="toastMessage"
-          class="hidden absolute bottom-12 left-1/2 -translate-x-1/2 z-30 bg-slate-900/95 text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg border border-slate-700 whitespace-nowrap"
+          class="hidden absolute bottom-6 right-4 z-30 bg-slate-900/95 text-white text-xs font-medium px-3.5 py-2 rounded-xl shadow-lg border border-slate-700"
         ></div>
       </div>
 
-      <!-- Collapsible Right Sidebar -->
+      <!-- Control & Analysis Sidebar -->
       <aside
         id="sidebar"
-        class="fixed lg:static inset-y-0 right-0 top-[57px] lg:top-0 z-30 w-80 sm:w-96 max-w-[92vw] bg-white border-l border-slate-200 shadow-2xl lg:shadow-none flex flex-col transition-transform duration-200 translate-x-0 shrink-0"
+        class="fixed lg:static inset-y-0 right-0 z-40 w-[340px] sm:w-[380px] bg-white border-l border-slate-200 shadow-2xl lg:shadow-none flex flex-col transition-transform duration-200 translate-x-full lg:translate-x-0"
       >
-        <!-- Navigation Tabs -->
+        <!-- Tabs -->
         <div class="grid grid-cols-3 border-b border-slate-200 bg-slate-50 text-xs font-bold shrink-0">
           <button
             type="button"
-            data-tab="controls"
-            class="tab-trigger py-2.5 px-2 text-red-600 border-b-2 border-red-600 bg-white cursor-pointer"
+            data-tab="layers"
+            class="tab-trigger py-3 text-center text-red-600 border-b-2 border-red-600 bg-white cursor-pointer"
           >
-            ตั้งค่า &amp; ชั้นข้อมูล
+            ตั้งค่า & ชั้นข้อมูล
           </button>
           <button
             type="button"
             data-tab="stations"
-            class="tab-trigger py-2.5 px-2 text-slate-600 hover:text-slate-900 border-b-2 border-transparent cursor-pointer"
+            class="tab-trigger py-3 text-center text-slate-600 hover:text-slate-900 border-b-2 border-transparent cursor-pointer"
           >
-            สถานี (5)
+            สถานี (5 แห่ง)
           </button>
           <button
             type="button"
             data-tab="analysis"
-            class="tab-trigger py-2.5 px-2 text-slate-600 hover:text-slate-900 border-b-2 border-transparent cursor-pointer"
+            class="tab-trigger py-3 text-center text-slate-600 hover:text-slate-900 border-b-2 border-transparent cursor-pointer"
           >
             สรุปวิเคราะห์
           </button>
         </div>
 
-        <!-- Sidebar Content Body -->
-        <div class="flex-1 overflow-y-auto custom-scroll p-4 space-y-4">
-          <!-- TAB 1: Controls & Layers -->
-          <div id="panel-controls" class="tab-content space-y-4">
-            <!-- Boundary Mode Switcher (Reference Map vs Voronoi) -->
-            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-800">รูปแบบแนวเขตรับผิดชอบ</span>
-                <span id="zoneModeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                  อ้างอิงตามภาพ
-                </span>
-              </div>
-              <div class="grid grid-cols-2 gap-1.5">
-                <button
-                  type="button"
-                  data-zonemode="reference"
-                  class="zonemode-btn py-2 px-2 rounded-lg border border-red-500 bg-red-50 text-red-700 text-[11px] font-bold cursor-pointer"
-                >
-                  แนวเขตจริง (เขต.jpg)
-                </button>
-                <button
-                  type="button"
-                  data-zonemode="voronoi"
-                  class="zonemode-btn py-2 px-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold cursor-pointer"
-                >
-                  เปรียบเทียบ Voronoi
-                </button>
-              </div>
+        <!-- Tab 1: Controls & Layers -->
+        <div id="panel-layers" class="tab-content flex-1 overflow-y-auto custom-scroll p-4 space-y-4">
+          <!-- Reference Zone Mode Switcher -->
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-800">รูปแบบแนวเขตรับผิดชอบ</span>
+              <span id="zoneModeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                อ้างอิงตามภาพ
+              </span>
             </div>
-
-            <!-- Station Filter Selector -->
-            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2">
-              <label for="stationFilterSelect" class="block text-xs font-bold text-slate-800">
-                กรองแสดงผลรายสถานี (เขตรับผิดชอบ + รัศมีเวลา)
+            <div class="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                data-zonemode="reference"
+                class="zonemode-btn py-2 px-2.5 rounded-lg border border-red-500 bg-red-50 text-red-700 text-xs font-bold text-center cursor-pointer transition"
+              >
+                แนวเขตจริง (เขต.jpg)
+              </button>
+              <button
+                type="button"
+                data-zonemode="voronoi"
+                class="zonemode-btn py-2 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-medium text-center cursor-pointer transition"
+              >
+                เปรียบเทียบ Voronoi
+              </button>
+            </div>
+            <div>
+              <label for="stationFilterSelect" class="block text-[11px] font-semibold text-slate-600 mb-1">
+                กรองแสดงเฉพาะเขตสถานี:
               </label>
               <select
                 id="stationFilterSelect"
-                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500"
               >
-                <option value="all" selected>แสดงภาพรวมทั้ง 5 สถานี</option>
-                <option value="chomsurang">ส.ดพ.จอมสุรางค์ยาตร์ (เขตสีเขียวหัวเป็ด)</option>
-                <option value="suranaree">ส.ดพ.สุรนารายณ์ (เขตสีน้ำเงิน)</option>
-                <option value="keha">ส.ดพ.การเคหะฯ (เขตสีเขียวมะกอก)</option>
-                <option value="salathong">ส.ดพ.ศาลาทอง (เขตสีเหลืองอำพัน)</option>
-                <option value="chamchuree">ส.ดพ.จามจุรี (เขตสีส้ม)</option>
+                <option value="all">แสดงครบทั้ง 5 สถานี (ภาพรวมเทศบาลฯ)</option>
+                <option value="chomsurang">1. ส.ดพ.จอมสุรางค์ยาตร์ (เขตสีเขียวหัวเป็ด)</option>
+                <option value="suranaree">2. ส.ดพ.สุรนารายณ์ (เขตสีน้ำเงิน)</option>
+                <option value="keha">3. ส.ดพ.การเคหะฯ (เขตสีเขียวมะกอก)</option>
+                <option value="salathong">4. ส.ดพ.ศาลาทอง (เขตสีเหลืองอำพัน)</option>
+                <option value="chamchuree">5. ส.ดพ.จามจุรี (เขตสีส้ม)</option>
               </select>
             </div>
+          </div>
 
-            <!-- Speed Mode Selector -->
-            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2.5">
-              <div class="flex items-center justify-between">
-                <label for="speedSelect" class="text-xs font-bold text-slate-800">
-                  ความเร็วเฉลี่ยรถดับเพลิง
-                </label>
-                <span class="text-[10px] font-semibold text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200">
-                  Detour 1.35x
-                </span>
-              </div>
-
-              <select
-                id="speedSelect"
-                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500"
-              >
-                <option value="30">จราจรหนาแน่น (30 กม./ชม.)</option>
-                <option value="40" selected>ปกติในเขตเมือง (40 กม./ชม.) — ค่าเริ่มต้น</option>
-                <option value="50">คล่องตัว / ทางหลัก (50 กม./ชม.)</option>
-              </select>
-
-              <p class="text-[11px] text-slate-500 leading-snug">
-                รัศมีตรงบนแผนที่คำนวณจากระยะทางขับขี่จริงหารด้วยตัวคูณความคดเคี้ยวของถนนในเมือง (<span class="font-semibold text-slate-700">1.35x</span>)
-              </p>
-
-              <div class="grid grid-cols-4 gap-1.5 text-center pt-1">
-                <div class="bg-white rounded-lg p-1.5 border border-slate-200">
-                  <div class="text-[10px] text-slate-500">3 นาที</div>
-                  <div id="box3" class="text-xs font-bold text-slate-800">1.48</div>
-                  <div class="text-[9px] text-slate-400">กม.</div>
-                </div>
-                <div class="bg-white rounded-lg p-1.5 border border-slate-200">
-                  <div class="text-[10px] text-slate-500">5 นาที</div>
-                  <div id="box5" class="text-xs font-bold text-slate-800">2.47</div>
-                  <div class="text-[9px] text-slate-400">กม.</div>
-                </div>
-                <div class="bg-red-50 rounded-lg p-1.5 border border-red-300">
-                  <div class="text-[10px] font-bold text-red-700">7 นาที</div>
-                  <div id="box7" class="text-xs font-bold text-red-700">3.46</div>
-                  <div class="text-[9px] text-red-500">กม.</div>
-                </div>
-                <div class="bg-white rounded-lg p-1.5 border border-slate-200">
-                  <div class="text-[10px] text-slate-500">10 นาที</div>
-                  <div id="box10" class="text-xs font-bold text-slate-800">4.94</div>
-                  <div class="text-[9px] text-slate-400">กม.</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Basemap Switcher -->
-            <div class="space-y-2">
-              <div class="text-xs font-bold text-slate-800">แผนที่ฐาน (Google Maps)</div>
-              <div class="grid grid-cols-3 gap-1.5">
-                <button
-                  type="button"
-                  data-basemap="googleStreets"
-                  class="basemap-btn py-2 px-2 rounded-lg border border-red-500 bg-red-50 text-red-700 text-[11px] font-bold cursor-pointer"
-                >
-                  Google ถนน
-                </button>
-                <button
-                  type="button"
-                  data-basemap="googleHybrid"
-                  class="basemap-btn py-2 px-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold cursor-pointer"
-                >
-                  Google ดาวเทียม
-                </button>
-                <button
-                  type="button"
-                  data-basemap="googleTerrain"
-                  class="basemap-btn py-2 px-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-semibold cursor-pointer"
-                >
-                  Google ภูมิประเทศ
-                </button>
-              </div>
-            </div>
-
-            <!-- Layer Switches -->
-            <div class="space-y-2">
-              <div class="text-xs font-bold text-slate-800">เปิด / ปิด ชั้นข้อมูล</div>
-
-              <label class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
-                <div>
-                  <div class="text-xs font-semibold text-slate-800">แนวเขตรับผิดชอบสถานีดับเพลิง</div>
-                  <div id="zoneLayerSubText" class="text-[10px] text-slate-500">แสดงแนวเขตดิจิทัลตามภาพอ้างอิง เขต.jpg</div>
-                </div>
-                <input id="chkVoronoi" type="checkbox" checked class="w-4 h-4 accent-red-600 cursor-pointer" />
+          <!-- Speed Profile Selector -->
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label for="speedSelect" class="text-xs font-bold text-slate-800">
+                ความเร็วรถดับเพลิงเฉลี่ย
               </label>
-
-              <label class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
-                <div>
-                  <div class="text-xs font-semibold text-slate-800">พื้นที่ซ้อนทับ / กำลังเสริม (≥ 2 สถานี)</div>
-                  <div class="text-[10px] text-slate-500">ไฮไลต์พื้นที่ที่รถดับเพลิงถึงใน 7 นาที ≥ 2 แห่ง</div>
-                </div>
-                <input id="chkOverlap" type="checkbox" class="w-4 h-4 accent-amber-600 cursor-pointer" />
-              </label>
-
-              <label id="kmzLayerRow" class="hidden flex items-center justify-between p-2.5 rounded-xl border border-amber-300 bg-amber-50/70 cursor-pointer">
-                <div>
-                  <div class="text-xs font-bold text-amber-900">แนวเขตจากไฟล์ .KMZ/.KML</div>
-                  <div id="kmzLayerSub" class="text-[10px] text-amber-700">แสดงผลเปรียบเทียบ</div>
-                </div>
-                <input id="chkKmz" type="checkbox" checked class="w-4 h-4 accent-amber-600 cursor-pointer" />
-              </label>
-
-              <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
-                <div class="text-xs font-bold text-slate-700">เส้นชั้นเวลาเข้าถึง (Isochrone Rings)</div>
-                <label class="flex items-center justify-between text-xs text-slate-700 cursor-pointer">
-                  <span>เส้นระยะ 3 นาที</span>
-                  <input id="chkRing3" type="checkbox" checked class="w-4 h-4 accent-slate-700 cursor-pointer" />
-                </label>
-                <label class="flex items-center justify-between text-xs text-slate-700 cursor-pointer">
-                  <span>เส้นระยะ 5 นาที</span>
-                  <input id="chkRing5" type="checkbox" checked class="w-4 h-4 accent-slate-700 cursor-pointer" />
-                </label>
-                <label class="flex items-center justify-between text-xs font-bold text-red-700 cursor-pointer">
-                  <span>เส้นระยะ 7 นาที (เกณฑ์มาตรฐาน)</span>
-                  <input id="chkRing7" type="checkbox" checked class="w-4 h-4 accent-red-600 cursor-pointer" />
-                </label>
-                <label class="flex items-center justify-between text-xs text-slate-700 cursor-pointer">
-                  <span>เส้นระยะ 10 นาที</span>
-                  <input id="chkRing10" type="checkbox" class="w-4 h-4 accent-slate-700 cursor-pointer" />
-                </label>
-              </div>
+              <span class="text-[11px] text-slate-500">ตัวคูณทางอ้อม 1.35x</span>
             </div>
-
-            <button
-              id="resetMapBtn"
-              type="button"
-              class="w-full py-2 px-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition cursor-pointer"
+            <select
+              id="speedSelect"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500"
             >
-              รีเซ็ตมุมมองแผนที่ทั้งหมด
-            </button>
-          </div>
+              <option value="30">30 กม./ชม. — การจราจรหนาแน่น / ซอยแคบ</option>
+              <option value="40" selected>40 กม./ชม. — มาตรฐานเขตเมืองนครราชสีมา</option>
+              <option value="50">50 กม./ชม. — ถนนสายหลัก (มิตรภาพ / สุรนารายณ์)</option>
+            </select>
 
-          <!-- TAB 2: Stations List -->
-          <div id="panel-stations" class="tab-content hidden space-y-2.5">
-            <p class="text-[11px] text-slate-500">
-              คลิกที่การ์ดสถานีเพื่อเลื่อนแผนที่ไปยังจุดที่ตั้งและดูข้อมูลพื้นที่รับผิดชอบ
-            </p>
-            <div id="stationCardsContainer" class="space-y-2.5"></div>
-          </div>
-
-          <!-- TAB 3: Analysis Summary -->
-          <div id="panel-analysis" class="tab-content hidden space-y-3">
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-              <div class="text-xs font-bold text-slate-800">ความครอบคลุมพื้นที่เทศบาลฯ (เกณฑ์ 7 นาที)</div>
-              <div id="coverageSummaryBox" class="space-y-1 text-xs text-slate-700"></div>
-            </div>
-
-            <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-slate-800">ตารางพื้นที่และจุดสำคัญรายเขต</span>
-                <span id="tableModeLabel" class="text-[10px] text-slate-500 font-semibold">ตามภาพ เขต.jpg</span>
+            <!-- Distance Readout Boxes -->
+            <div class="grid grid-cols-4 gap-1.5 pt-1 text-center">
+              <div class="rounded-lg bg-white border border-slate-200 p-1.5">
+                <div class="text-[10px] text-slate-500 font-semibold">3 นาที</div>
+                <div id="box3" class="text-xs font-bold text-slate-800">1.48</div>
+                <div class="text-[9px] text-slate-400">กม.</div>
               </div>
-              <div id="stationStatsTable" class="space-y-2"></div>
+              <div class="rounded-lg bg-white border border-slate-200 p-1.5">
+                <div class="text-[10px] text-slate-500 font-semibold">5 นาที</div>
+                <div id="box5" class="text-xs font-bold text-slate-800">2.47</div>
+                <div class="text-[9px] text-slate-400">กม.</div>
+              </div>
+              <div class="rounded-lg bg-red-50 border border-red-300 p-1.5">
+                <div class="text-[10px] text-red-700 font-bold">7 นาที ★</div>
+                <div id="box7" class="text-xs font-extrabold text-red-700">3.46</div>
+                <div class="text-[9px] text-red-600">กม.</div>
+              </div>
+              <div class="rounded-lg bg-white border border-slate-200 p-1.5">
+                <div class="text-[10px] text-slate-500 font-semibold">10 นาที</div>
+                <div id="box10" class="text-xs font-bold text-slate-800">4.94</div>
+                <div class="text-[9px] text-slate-400">กม.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Basemap Switcher (Google Maps Segmented Control) -->
+          <div class="bg-slate-50/90 rounded-xl border border-slate-200/90 p-3 space-y-2 shadow-2xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-800">แผนที่ฐาน (Google Maps)</span>
+              <span class="text-[10px] font-medium text-slate-400">ภาษาไทย</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1 bg-slate-200/75 p-1 rounded-lg">
+              <button
+                type="button"
+                data-basemap="googleStreets"
+                class="basemap-btn py-1.5 px-2 rounded-md border border-red-500 bg-red-50 text-red-700 font-bold text-[11px] flex items-center justify-center gap-1 cursor-pointer transition shadow-2xs"
+              >
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                </svg>
+                <span>ถนน</span>
+              </button>
+              <button
+                type="button"
+                data-basemap="googleHybrid"
+                class="basemap-btn py-1.5 px-2 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-medium flex items-center justify-center gap-1 cursor-pointer transition"
+              >
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="9" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3.6 9h16.8M3.6 15h16.8M11.5 3a17 17 0 000 18M12.5 3a17 17 0 010 18" />
+                </svg>
+                <span>ดาวเทียม</span>
+              </button>
+              <button
+                type="button"
+                data-basemap="googleTerrain"
+                class="basemap-btn py-1.5 px-2 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-medium flex items-center justify-center gap-1 cursor-pointer transition"
+              >
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 18l6-9 4 6 3-4 5 7H3z" />
+                </svg>
+                <span>ภูมิประเทศ</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Layer Toggles (Organized Professional Cards) -->
+          <div class="bg-slate-50/90 rounded-xl border border-slate-200/90 p-3 space-y-2.5 shadow-2xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-800">เปิด / ปิด ชั้นข้อมูลแผนที่</span>
+              <button
+                type="button"
+                id="resetMapBtn"
+                class="text-[11px] text-red-600 hover:text-red-700 hover:underline font-semibold cursor-pointer"
+              >
+                รีเซ็ตมุมมอง
+              </button>
             </div>
 
-            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-1">
-              <div class="text-xs font-bold text-amber-900">พื้นที่ซ้อนทับกำลังสนับสนุน (Overlap Zone)</div>
-              <p id="overlapSummaryText" class="text-xs text-amber-950/90 leading-relaxed"></p>
+            <!-- Group A: Polygon & Coverage Overlays -->
+            <div class="rounded-lg border border-slate-200 bg-white divide-y divide-slate-100 overflow-hidden">
+              <label class="flex items-center justify-between gap-2.5 px-2.5 py-2 hover:bg-slate-50/80 transition cursor-pointer">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-xs bg-teal-600/80 border border-teal-700 shrink-0"></span>
+                  <div class="min-w-0">
+                    <div class="text-xs font-semibold text-slate-800 truncate">แนวเขตรับผิดชอบ 5 สถานี</div>
+                    <div id="zoneLayerSubText" class="text-[10px] text-slate-500 truncate">ตามภาพอ้างอิง เขต.jpg (37.50 ตร.กม.)</div>
+                  </div>
+                </div>
+                <div class="relative inline-flex items-center shrink-0">
+                  <input id="chkVoronoi" type="checkbox" checked class="sr-only peer" />
+                  <div class="w-8 h-4.5 bg-slate-200 rounded-full peer peer-checked:bg-teal-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:after:translate-x-3.5"></div>
+                </div>
+              </label>
+
+              <label class="flex items-center justify-between gap-2.5 px-2.5 py-2 hover:bg-slate-50/80 transition cursor-pointer">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500/70 border border-amber-600 shrink-0"></span>
+                  <div class="min-w-0">
+                    <div class="text-xs font-semibold text-slate-800 truncate">พื้นที่ซ้อนทับกำลังเสริม</div>
+                    <div class="text-[10px] text-slate-500 truncate">จุดที่ ≥ 2 สถานีเข้าถึงใน 7 นาที</div>
+                  </div>
+                </div>
+                <div class="relative inline-flex items-center shrink-0">
+                  <input id="chkOverlap" type="checkbox" class="sr-only peer" />
+                  <div class="w-8 h-4.5 bg-slate-200 rounded-full peer peer-checked:bg-amber-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:after:translate-x-3.5"></div>
+                </div>
+              </label>
+
+              <label id="kmzLayerRow" class="hidden flex items-center justify-between gap-2.5 px-2.5 py-2 bg-amber-50/70 hover:bg-amber-50 transition cursor-pointer">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-xs bg-amber-600 shrink-0"></span>
+                  <div class="min-w-0">
+                    <div class="text-xs font-semibold text-amber-900 truncate">แนวเขตไฟล์ KMZ/KML</div>
+                    <div id="kmzLayerSub" class="text-[10px] text-amber-700 truncate">นำเข้าสำเร็จ</div>
+                  </div>
+                </div>
+                <div class="relative inline-flex items-center shrink-0">
+                  <input id="chkKmz" type="checkbox" checked class="sr-only peer" />
+                  <div class="w-8 h-4.5 bg-slate-200 rounded-full peer peer-checked:bg-amber-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:after:translate-x-3.5"></div>
+                </div>
+              </label>
             </div>
 
-            <div class="p-3 rounded-xl bg-red-50 border border-red-200 space-y-1">
-              <div class="text-xs font-bold text-red-900">พื้นที่จุดอับ / เฝ้าระวังพิเศษ (Blind Spots)</div>
-              <p class="text-xs text-red-950/90 leading-relaxed">
-                บริเวณขอบเขตด้านตะวันตกเฉียงใต้ (เลยแนว ส.ดพ.การเคหะฯ ใกล้แยกปักธงชัย-ราชสีมาวิทยาลัย) และด้านตะวันออกเฉียงใต้ (แนว ทล.226 เลยตลาดน้ำบึงหัวทะเล) อาจใช้เวลาเกิน 7 นาทีในช่วงจราจรหนาแน่น (30 กม./ชม.) ควรจัดวางชุดเคลื่อนที่เร็วหรือประสาน อปท. ข้างเคียง
-              </p>
+            <!-- Group B: Isochrone Time Rings (2x2 Grid with Distinct Time Colors) -->
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-semibold text-slate-600">เส้นชั้นเวลาเข้าถึง (Isochrone Rings)</div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <label class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-emerald-200/80 bg-white hover:bg-emerald-50/40 transition cursor-pointer">
+                  <span class="flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                    <span class="w-3 h-0 border-t-2 border-dashed border-emerald-600"></span>
+                    <span>3 นาที</span>
+                  </span>
+                  <div class="relative inline-flex items-center shrink-0">
+                    <input id="chkRing3" type="checkbox" checked class="sr-only peer" />
+                    <div class="w-7 h-4 bg-slate-200 rounded-full peer peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:after:translate-x-3"></div>
+                  </div>
+                </label>
+
+                <label class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-sky-200/80 bg-white hover:bg-sky-50/40 transition cursor-pointer">
+                  <span class="flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                    <span class="w-3 h-0 border-t-2 border-dotted border-sky-600"></span>
+                    <span>5 นาที</span>
+                  </span>
+                  <div class="relative inline-flex items-center shrink-0">
+                    <input id="chkRing5" type="checkbox" checked class="sr-only peer" />
+                    <div class="w-7 h-4 bg-slate-200 rounded-full peer peer-checked:bg-sky-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:after:translate-x-3"></div>
+                  </div>
+                </label>
+
+                <label class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-red-200 bg-red-50/50 hover:bg-red-50 transition cursor-pointer">
+                  <span class="flex items-center gap-1.5 text-xs font-bold text-red-700">
+                    <span class="w-3 h-1 rounded bg-red-600"></span>
+                    <span>7 นาที ★</span>
+                  </span>
+                  <div class="relative inline-flex items-center shrink-0">
+                    <input id="chkRing7" type="checkbox" checked class="sr-only peer" />
+                    <div class="w-7 h-4 bg-slate-200 rounded-full peer peer-checked:bg-red-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:after:translate-x-3"></div>
+                  </div>
+                </label>
+
+                <label class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-amber-200/80 bg-white hover:bg-amber-50/40 transition cursor-pointer">
+                  <span class="flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                    <span class="w-3 h-0 border-t border-dashed border-amber-500"></span>
+                    <span>10 นาที</span>
+                  </span>
+                  <div class="relative inline-flex items-center shrink-0">
+                    <input id="chkRing10" type="checkbox" class="sr-only peer" />
+                    <div class="w-7 h-4 bg-slate-200 rounded-full peer peer-checked:bg-amber-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:after:translate-x-3"></div>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Compact Data & File Action Row (Bottom Line of Control Panel) -->
+          <div class="pt-1 border-t border-slate-200">
+            <div class="flex items-center justify-between mb-1.5 px-0.5">
+              <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">จัดการข้อมูลแนวเขต</span>
+              <span id="myMapsSyncStatus" class="text-[10px] font-medium text-slate-500 truncate max-w-[175px]">อ้างอิง เขต.jpg / My Maps</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button
+                id="openMyMapsModalBtn"
+                type="button"
+                class="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold transition cursor-pointer"
+                title="เชื่อมต่อหรือแก้ไขลิงก์ Google My Maps"
+              >
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                </svg>
+                <span class="truncate">My Maps</span>
+              </button>
+
+              <label
+                for="kmzFileInput"
+                class="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-[11px] font-semibold transition cursor-pointer"
+                title="อัปโหลดไฟล์ .kmz หรือ .kml"
+              >
+                <svg class="w-3.5 h-3.5 shrink-0 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+                <span class="truncate">KMZ/KML</span>
+              </label>
+              <input id="kmzFileInput" type="file" accept=".kmz,.kml" class="hidden" />
+
+              <button
+                id="exportGeoJsonBtn"
+                type="button"
+                class="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-bold transition cursor-pointer"
+                title="ดาวน์โหลดข้อมูลแนวเขตเป็น GeoJSON"
+              >
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                <span class="truncate">GeoJSON</span>
+              </button>
             </div>
           </div>
         </div>
+
+        <!-- Tab 2: Fire Stations List -->
+        <div id="panel-stations" class="tab-content hidden flex-1 overflow-y-auto custom-scroll p-4 space-y-2.5">
+          <div class="text-xs text-slate-500 mb-1">
+            คลิกที่การ์ดสถานีเพื่อซูมไปยังที่ตั้งและดูพื้นที่รับผิดชอบตามภาพอ้างอิง
+          </div>
+          <div id="stationCardsContainer" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Tab 3: Quantitative Analysis -->
+        <div id="panel-analysis" class="tab-content hidden flex-1 overflow-y-auto custom-scroll p-4 space-y-3 text-xs">
+          <div class="rounded-xl bg-red-50 border border-red-200 p-3 space-y-1.5">
+            <h3 class="font-bold text-red-900">1. ภาพรวมการเข้าถึงภายใน 7 นาที (พื้นที่ 37.50 ตร.กม.)</h3>
+            <div id="coverageSummaryBox" class="space-y-1 text-slate-700"></div>
+          </div>
+
+          <div class="rounded-xl bg-white border border-slate-200 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-slate-900">2. รายละเอียดพื้นที่รายสถานี (รวม 37.50 ตร.กม.)</h3>
+              <span id="tableModeLabel" class="text-[10px] font-semibold text-slate-500">ตามภาพ เขต.jpg</span>
+            </div>
+            <div id="stationStatsTable" class="space-y-2"></div>
+          </div>
+
+          <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 space-y-1.5">
+            <h3 class="font-bold text-amber-900">3. จุดซ้อนทับและข้อเสนอแนะเชิงปฏิบัติการ</h3>
+            <p id="overlapSummaryText" class="text-slate-700 leading-relaxed"></p>
+            <p class="text-slate-600 leading-relaxed pt-1 border-t border-amber-200/70">
+              <strong>ข้อแนะนำ:</strong> โซนชายขอบทางทิศตะวันตกเฉียงใต้ (ส.ดพ.การเคหะฯ) และทิศตะวันออกเฉียงเหนือ (ส.ดพ.สุรนารายณ์) มีพื้นที่ปลายเขตบางส่วนใช้เวลาเกิน 7 นาที หากมีเหตุเพลิงไหม้รุนแรงควรสั่งการรถดับเพลิงจากสถานีข้างเคียงสนับสนุนทันที
+            </p>
+          </div>
+        </div>
       </aside>
+    </div>
+  </div>
+
+  <!-- Compact Floating Popup สำหรับแหล่งข้อมูล Google My Maps -->
+  <div id="myMapsModal" class="hidden fixed inset-0 z-50 bg-slate-900/25 flex items-end sm:items-center justify-center sm:justify-end p-3 sm:pr-6">
+    <div class="bg-white rounded-xl w-72 p-3 shadow-2xl border border-slate-200 space-y-2.5 text-xs">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-1.5">
+        <div class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+          <h3 class="text-xs font-bold text-slate-900">แหล่งข้อมูล Google My Maps</h3>
+        </div>
+        <button id="closeMyMapsModalBtn" type="button" class="w-5 h-5 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 font-bold text-xs flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <!-- Compact Source Mode Toggle -->
+      <div class="grid grid-cols-2 gap-1">
+        <button
+          type="button"
+          id="presetOfficialBtn"
+          class="py-1.5 px-2 rounded-md border border-blue-500 bg-blue-50 text-blue-800 text-[10px] font-bold text-center cursor-pointer"
+        >
+          แผนที่หลักเทศบาลฯ
+        </button>
+        <button
+          type="button"
+          id="presetCustomBtn"
+          class="py-1.5 px-2 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[10px] font-semibold text-center cursor-pointer"
+        >
+          ระบุลิงก์เอง
+        </button>
+      </div>
+
+      <div class="space-y-1">
+        <label for="myMapsUrlInput" class="block text-[10px] font-bold text-slate-600">URL หรือ Map ID</label>
+        <input
+          id="myMapsUrlInput"
+          type="text"
+          value="https://www.google.com/maps/d/edit?mid=1o9AZWXXmBLgRH09jhgelgeOuPCS-Sic&usp=sharing"
+          class="w-full rounded-md border border-slate-300 px-2 py-1.5 text-[10px] font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+      </div>
+
+      <div id="myMapsModalFeedback" class="hidden p-2 rounded-md bg-amber-50 border border-amber-200 text-amber-900 text-[10px] leading-snug"></div>
+
+      <div class="flex items-center gap-1.5 pt-0.5">
+        <button
+          id="fetchMyMapsUrlBtn"
+          type="button"
+          class="flex-1 py-1.5 px-2.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold shadow-xs transition cursor-pointer"
+        >
+          ซิงค์ข้อมูล
+        </button>
+        <a
+          id="directDownloadKmlLink"
+          href="https://www.google.com/maps/d/kml?mid=1o9AZWXXmBLgRH09jhgelgeOuPCS-Sic&forcekml=1"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="py-1.5 px-2.5 rounded-md bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-bold text-center transition"
+          title="ดาวน์โหลดไฟล์ .KML ต้นฉบับ"
+        >
+          โหลด .KML
+        </a>
+      </div>
     </div>
   </div>
 
@@ -1334,13 +1489,196 @@
         }
 
         // -------------------------------------------------------------------
-        // 6. Click-on-Map Incident Response Time Analyzer
+        // 7. Inline KMZ / KML Parser & Google My Maps Link Sync
+        // -------------------------------------------------------------------
+        const DEFAULT_MY_MAPS_ID = '1o9AZWXXmBLgRH09jhgelgeOuPCS-Sic';
+
+        function extractMyMapsId(input) {
+          if (!input) return DEFAULT_MY_MAPS_ID;
+          const match = input.match(/[?&]mid=([a-zA-Z0-9_-]+)/);
+          if (match && match[1]) return match[1];
+          if (/^[a-zA-Z0-9_-]{20,}$/.test(input.trim())) return input.trim();
+          return DEFAULT_MY_MAPS_ID;
+        }
+
+        function matchStationByNameOrCentroid(pmName, latLngs) {
+          const lower = (pmName || '').toLowerCase();
+          if (lower.includes('จอมสุรางค์')) return STATIONS.find((s) => s.id === 'chomsurang');
+          if (lower.includes('สุรนารายณ์')) return STATIONS.find((s) => s.id === 'suranaree');
+          if (lower.includes('เคหะ')) return STATIONS.find((s) => s.id === 'keha');
+          if (lower.includes('ศาลาทอง')) return STATIONS.find((s) => s.id === 'salathong');
+          if (lower.includes('จามจุรี')) return STATIONS.find((s) => s.id === 'chamchuree');
+
+          if (latLngs && latLngs.length > 0) {
+            let sumLat = 0;
+            let sumLng = 0;
+            latLngs.forEach(([lat, lng]) => {
+              sumLat += lat;
+              sumLng += lng;
+            });
+            const cLat = sumLat / latLngs.length;
+            const cLng = sumLng / latLngs.length;
+            let nearest = null;
+            let minD = Infinity;
+            STATIONS.forEach((s) => {
+              const d = haversineKm(cLat, cLng, s.lat, s.lng);
+              if (d < minD) {
+                minD = d;
+                nearest = s;
+              }
+            });
+            return nearest;
+          }
+          return null;
+        }
+
+        function parseKmlTextAndRender(kmlText, sourceLabel, replaceOfficialZones = true) {
+          try {
+            const parser = new DOMParser();
+            const xml = parser.parseFromString(kmlText, 'text/xml');
+            const placemarks = Array.from(xml.getElementsByTagName('Placemark'));
+            kmzLayerGroup.clearLayers();
+            let featureCount = 0;
+            let updatedStationCount = 0;
+
+            placemarks.forEach((pm) => {
+              const nameEl = pm.getElementsByTagName('name')[0];
+              const pmName = nameEl ? nameEl.textContent.trim() : 'แนวเขตจาก Google My Maps';
+
+              const coordNodes = Array.from(pm.getElementsByTagName('coordinates'));
+              coordNodes.forEach((cNode) => {
+                const raw = cNode.textContent.trim();
+                const latLngs = raw
+                  .split(/\s+/)
+                  .map((tuple) => {
+                    const parts = tuple.split(',');
+                    if (parts.length < 2) return null;
+                    const lng = parseFloat(parts[0]);
+                    const lat = parseFloat(parts[1]);
+                    return Number.isFinite(lat) && Number.isFinite(lng) ? [lat, lng] : null;
+                  })
+                  .filter(Boolean);
+
+                if (latLngs.length >= 3 && cNode.closest('Polygon')) {
+                  const matchedStation = matchStationByNameOrCentroid(pmName, latLngs);
+                  if (replaceOfficialZones && matchedStation) {
+                    const ringLngLat = latLngs.map(([lat, lng]) => [lng, lat]);
+                    if (
+                      ringLngLat[0][0] !== ringLngLat[ringLngLat.length - 1][0] ||
+                      ringLngLat[0][1] !== ringLngLat[ringLngLat.length - 1][1]
+                    ) {
+                      ringLngLat.push(ringLngLat[0]);
+                    }
+                    matchedStation.refCoords = ringLngLat;
+                    updatedStationCount++;
+                  }
+
+                  const polyColor = matchedStation ? matchedStation.color : '#d97706';
+                  const poly = L.polygon(latLngs, {
+                    color: polyColor,
+                    weight: 2.8,
+                    fillColor: polyColor,
+                    fillOpacity: 0.24,
+                  }).bindTooltip(`<strong>${pmName}</strong> (${sourceLabel})`, { sticky: true });
+                  poly.addTo(kmzLayerGroup);
+                  featureCount++;
+                } else if (latLngs.length >= 2) {
+                  const line = L.polyline(latLngs, {
+                    color: '#d97706',
+                    weight: 3,
+                  }).bindTooltip(`<strong>${pmName}</strong>`, { sticky: true });
+                  line.addTo(kmzLayerGroup);
+                  featureCount++;
+                }
+              });
+            });
+
+            if (updatedStationCount > 0) {
+              buildServiceAreaModels();
+              currentZoneMode = 'reference';
+              renderServiceZoneLayer();
+              renderStationsAndSidebar();
+              renderIsochronesAndAnalysis(currentSpeedKmh);
+              const statusBadge = document.getElementById('myMapsSyncStatus');
+              if (statusBadge) {
+                statusBadge.textContent = `อัปเดตแล้ว (${updatedStationCount} เขต)`;
+                statusBadge.className = 'text-[10px] font-bold text-emerald-700 truncate';
+              }
+              showToast(`อัปเดตแนวเขตรับผิดชอบจริง ${updatedStationCount} สถานีเรียบร้อย`);
+              return true;
+            }
+
+            if (featureCount > 0) {
+              document.getElementById('kmzLayerRow').classList.remove('hidden');
+              document.getElementById('kmzLayerSub').textContent = `${sourceLabel} (${featureCount} รายการ)`;
+              document.getElementById('chkKmz').checked = true;
+              map.addLayer(kmzLayerGroup);
+              const bounds = kmzLayerGroup.getBounds();
+              if (bounds.isValid()) map.fitBounds(bounds, { padding: [30, 30] });
+              showToast(`นำเข้าแนวเขตสำเร็จ (${featureCount} รายการ)`);
+              return true;
+            }
+            return false;
+          } catch (err) {
+            return false;
+          }
+        }
+
+        async function syncFromGoogleMyMaps(rawInput, isSilent = false) {
+          const mid = extractMyMapsId(rawInput);
+          const kmlDirectUrl = `https://www.google.com/maps/d/kml?mid=${encodeURIComponent(mid)}&forcekml=1`;
+          const corsProxies = [
+            kmlDirectUrl,
+            `https://api.allorigins.win/raw?url=${encodeURIComponent(kmlDirectUrl)}`,
+            `https://corsproxy.io/?${encodeURIComponent(kmlDirectUrl)}`,
+          ];
+
+          const feedbackEl = document.getElementById('myMapsModalFeedback');
+          const statusBadge = document.getElementById('myMapsSyncStatus');
+          if (statusBadge) statusBadge.textContent = 'กำลังดึงข้อมูล...';
+
+          for (const url of corsProxies) {
+            try {
+              const res = await fetch(url, { cache: 'no-store' });
+              if (!res.ok) continue;
+              const text = await res.text();
+              if (text && text.includes('<Placemark')) {
+                const ok = parseKmlTextAndRender(text, 'Google My Maps', true);
+                if (ok) {
+                  if (feedbackEl) feedbackEl.classList.add('hidden');
+                  document.getElementById('myMapsModal').classList.add('hidden');
+                  return true;
+                }
+              }
+            } catch (e) {
+              // ลอง Proxy ถัดไป
+            }
+          }
+
+          if (statusBadge) {
+            statusBadge.textContent = 'ใช้แนวเขตดิจิทัล (คลิกเพื่อซิงค์)';
+            statusBadge.className = 'text-[10px] font-semibold text-amber-700 truncate';
+          }
+
+          if (!isSilent) {
+            if (feedbackEl) {
+              feedbackEl.innerHTML =
+                'เบราว์เซอร์ถูกจำกัดการดึงข้อมูลข้ามโดเมน (CORS) หรือลิงก์ตั้งค่าสิทธิ์เข้าถึงไว้ กรุณากดปุ่ม <strong>"ดาวน์โหลดไฟล์ .KML"</strong> ด้านล่าง แล้วกดปุ่ม <strong>"นำเข้า .KMZ/.KML"</strong> มุมขวาบน เพื่ออัปเดตแนวเขตทันทีครับ';
+              feedbackEl.classList.remove('hidden');
+            }
+            document.getElementById('myMapsModal').classList.remove('hidden');
+          }
+          return false;
+        }
+
+        // -------------------------------------------------------------------
+        // 8. Click on Map to Analyze Incident Response Time & Assigned Zone
         // -------------------------------------------------------------------
         map.on('click', (e) => {
           const { lat, lng } = e.latlng;
           const ptPlanar = toPlanar(lng, lat);
 
-          // 1. Check Reference Zone (เขต.jpg)
+          // 1. Check Reference Responsibility Zone (เขต.jpg / Google My Maps)
           let refAssignedStation = null;
           for (const cell of referencePolygonsData) {
             if (pointInPolygon(ptPlanar, cell.planarPoly)) {
@@ -1382,6 +1720,14 @@
             fillOpacity: 1,
           }).addTo(map);
 
+          // กางการ์ดวิเคราะห์จุดเกิดเหตุอัตโนมัติเมื่อผู้ใช้คลิกบนแผนที่
+          const incContentEl = document.getElementById('incidentContent');
+          const incToggleBtn = document.getElementById('toggleIncidentCardBtn');
+          if (incContentEl && incContentEl.classList.contains('hidden')) {
+            incContentEl.classList.remove('hidden');
+            if (incToggleBtn) incToggleBtn.textContent = 'ซ่อน';
+          }
+
           document.getElementById('clearIncidentBtn').classList.remove('hidden');
           document.getElementById('incidentContent').innerHTML = `
             <div class="space-y-1.5 mt-1">
@@ -1421,132 +1767,64 @@
             'คลิกที่ตำแหน่งใดก็ได้บนแผนที่ เพื่อคำนวณสถานีดับเพลิงที่ใกล้ที่สุด ระยะทางถนนจริง (Detour 1.35x) และเวลาเข้าถึงจุดเกิดเหตุ';
         });
 
-        // -------------------------------------------------------------------
-        // 7. Inline KMZ / KML Parser & Overlay Support (Zero External Lib)
-        // -------------------------------------------------------------------
-        function parseKmlTextAndRender(kmlText, fileName) {
-          try {
-            const parser = new DOMParser();
-            const xml = parser.parseFromString(kmlText, 'text/xml');
-            const placemarks = Array.from(xml.getElementsByTagName('Placemark'));
-            kmzLayerGroup.clearLayers();
-            let featureCount = 0;
+        // ปุ่มซ่อน / แสดง การ์ดวิเคราะห์จุดเกิดเหตุบนแผนที่
+        document.getElementById('toggleIncidentCardBtn').addEventListener('click', (e) => {
+          const content = document.getElementById('incidentContent');
+          const isHidden = content.classList.toggle('hidden');
+          e.currentTarget.textContent = isHidden ? 'แสดง' : 'ซ่อน';
+        });
 
-            placemarks.forEach((pm) => {
-              const nameEl = pm.getElementsByTagName('name')[0];
-              const pmName = nameEl ? nameEl.textContent.trim() : 'แนวเขตจากไฟล์แนบ';
-
-              // Parse Polygons & LineStrings
-              const coordNodes = Array.from(pm.getElementsByTagName('coordinates'));
-              coordNodes.forEach((cNode) => {
-                const raw = cNode.textContent.trim();
-                const latLngs = raw
-                  .split(/\s+/)
-                  .map((tuple) => {
-                    const parts = tuple.split(',');
-                    if (parts.length < 2) return null;
-                    const lng = parseFloat(parts[0]);
-                    const lat = parseFloat(parts[1]);
-                    return Number.isFinite(lat) && Number.isFinite(lng) ? [lat, lng] : null;
-                  })
-                  .filter(Boolean);
-
-                if (latLngs.length >= 3 && cNode.closest('Polygon')) {
-                  const poly = L.polygon(latLngs, {
-                    color: '#d97706',
-                    weight: 3,
-                    fillColor: '#fbbf24',
-                    fillOpacity: 0.18,
-                  }).bindTooltip(`<strong>ไฟล์แนบ: ${pmName}</strong>`, { sticky: true });
-                  poly.addTo(kmzLayerGroup);
-                  featureCount++;
-                } else if (latLngs.length >= 2) {
-                  const line = L.polyline(latLngs, {
-                    color: '#d97706',
-                    weight: 3,
-                  }).bindTooltip(`<strong>ไฟล์แนบ: ${pmName}</strong>`, { sticky: true });
-                  line.addTo(kmzLayerGroup);
-                  featureCount++;
-                }
-              });
-            });
-
-            if (featureCount > 0) {
-              document.getElementById('kmzLayerRow').classList.remove('hidden');
-              document.getElementById('kmzLayerSub').textContent = `${fileName} (${featureCount} รายการ)`;
-              document.getElementById('chkKmz').checked = true;
-              map.addLayer(kmzLayerGroup);
-              const bounds = kmzLayerGroup.getBounds();
-              if (bounds.isValid()) map.fitBounds(bounds, { padding: [30, 30] });
-              showToast(`นำเข้าแนวเขตสำเร็จ (${featureCount} รายการ)`);
-            } else {
-              showToast('ไม่พบข้อมูลพิกัดรูปหลายเหลี่ยมในไฟล์ KML/KMZ');
-            }
-          } catch (err) {
-            showToast('ไม่สามารถอ่านโครงสร้างไฟล์ KML/KMZ ได้');
-          }
-        }
-
-        // Pure-JS ZIP local file header scanner to extract doc.kml from .kmz using DecompressionStream
-        async function extractKmlFromKmzBuffer(arrayBuffer) {
-          const view = new DataView(arrayBuffer);
-          const bytes = new Uint8Array(arrayBuffer);
-          let offset = 0;
-
-          while (offset + 30 < bytes.length) {
-            const sig = view.getUint32(offset, true);
-            if (sig !== 0x04034b50) break; // Local file header signature
-
-            const method = view.getUint16(offset + 8, true);
-            const compSize = view.getUint32(offset + 18, true);
-            const nameLen = view.getUint16(offset + 26, true);
-            const extraLen = view.getUint16(offset + 28, true);
-
-            const nameBytes = bytes.slice(offset + 30, offset + 30 + nameLen);
-            const entryName = new TextDecoder().decode(nameBytes);
-            const dataStart = offset + 30 + nameLen + extraLen;
-            const dataEnd = dataStart + compSize;
-
-            if (entryName.toLowerCase().endsWith('.kml') && dataEnd <= bytes.length) {
-              const slice = bytes.slice(dataStart, dataEnd);
-              if (method === 0) {
-                return new TextDecoder('utf-8').decode(slice);
-              } else if (method === 8 && typeof DecompressionStream !== 'undefined') {
-                const ds = new DecompressionStream('deflate-raw');
-                const writer = ds.writable.getWriter();
-                writer.write(slice);
-                writer.close();
-                const outBuf = await new Response(ds.readable).arrayBuffer();
-                return new TextDecoder('utf-8').decode(outBuf);
-              }
-            }
-            offset = dataEnd;
-          }
-          return null;
-        }
-
-        document.getElementById('kmzFileInput').addEventListener('change', async (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
-
-          if (file.name.toLowerCase().endsWith('.kml')) {
-            const text = await file.text();
-            parseKmlTextAndRender(text, file.name);
-          } else {
-            const buf = await file.arrayBuffer();
-            const kmlText = await extractKmlFromKmzBuffer(buf);
-            if (kmlText) {
-              parseKmlTextAndRender(kmlText, file.name);
-            } else {
-              showToast('ไม่สามารถแตกไฟล์ KMZ ในเบราว์เซอร์นี้ได้ กรุณาใช้ไฟล์ .KML');
-            }
-          }
-          e.target.value = '';
+        // ปุ่มซ่อน / แสดง การ์ดคำอธิบายสัญลักษณ์
+        document.getElementById('toggleLegendCardBtn').addEventListener('click', (e) => {
+          const body = document.getElementById('legendCardBody');
+          const card = document.getElementById('legendCard');
+          const isHidden = body.classList.toggle('hidden');
+          e.currentTarget.textContent = isHidden ? 'แสดง' : 'ซ่อน';
+          card.classList.toggle('w-64', !isHidden);
+          card.classList.toggle('w-auto', isHidden);
         });
 
         // -------------------------------------------------------------------
         // 8. Sidebar, Speed, Layer & Export Controls
         // -------------------------------------------------------------------
+        const openMyMapsModal = () => {
+          document.getElementById('myMapsModal').classList.remove('hidden');
+        };
+        document.getElementById('openMyMapsModalBtn').addEventListener('click', openMyMapsModal);
+        document.getElementById('closeMyMapsModalBtn').addEventListener('click', () => {
+          document.getElementById('myMapsModal').classList.add('hidden');
+        });
+        document.getElementById('myMapsModal').addEventListener('click', (e) => {
+          if (e.target.id === 'myMapsModal') {
+            document.getElementById('myMapsModal').classList.add('hidden');
+          }
+        });
+
+        const presetOfficialBtn = document.getElementById('presetOfficialBtn');
+        const presetCustomBtn = document.getElementById('presetCustomBtn');
+        const myMapsUrlInput = document.getElementById('myMapsUrlInput');
+
+        presetOfficialBtn.addEventListener('click', () => {
+          myMapsUrlInput.value = 'https://www.google.com/maps/d/edit?mid=1o9AZWXXmBLgRH09jhgelgeOuPCS-Sic&usp=sharing';
+          presetOfficialBtn.className = 'py-1.5 px-2 rounded-md border border-blue-500 bg-blue-50 text-blue-800 text-[10px] font-bold text-center cursor-pointer';
+          presetCustomBtn.className = 'py-1.5 px-2 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[10px] font-semibold text-center cursor-pointer';
+        });
+
+        presetCustomBtn.addEventListener('click', () => {
+          myMapsUrlInput.value = '';
+          myMapsUrlInput.focus();
+          presetCustomBtn.className = 'py-1.5 px-2 rounded-md border border-blue-500 bg-blue-50 text-blue-800 text-[10px] font-bold text-center cursor-pointer';
+          presetOfficialBtn.className = 'py-1.5 px-2 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[10px] font-semibold text-center cursor-pointer';
+        });
+
+        document.getElementById('fetchMyMapsUrlBtn').addEventListener('click', () => {
+          const val = myMapsUrlInput.value;
+          const mid = extractMyMapsId(val);
+          document.getElementById('directDownloadKmlLink').href =
+            `https://www.google.com/maps/d/kml?mid=${encodeURIComponent(mid)}&forcekml=1`;
+          syncFromGoogleMyMaps(val, false);
+        });
+
         const sidebar = document.getElementById('sidebar');
         document.getElementById('sidebarToggleBtn').addEventListener('click', () => {
           const isHiddenMobile = sidebar.classList.contains('translate-x-full');
@@ -1683,6 +1961,39 @@
           else map.removeLayer(kmzLayerGroup);
         });
 
+        // File Input handler for .KMZ / .KML upload
+        const kmzFileInput = document.getElementById('kmzFileInput');
+        if (kmzFileInput) {
+          kmzFileInput.addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            try {
+              const lowerName = file.name.toLowerCase();
+              if (lowerName.endsWith('.kml')) {
+                const text = await file.text();
+                const ok = parseKmlTextAndRender(text, file.name, true);
+                if (!ok) showToast('ไม่พบข้อมูลแนวเขตในไฟล์ KML');
+              } else if (lowerName.endsWith('.kmz')) {
+                const buf = await file.arrayBuffer();
+                const decoded = new TextDecoder('utf-8', { fatal: false }).decode(buf);
+                const kmlStart = decoded.indexOf('<kml');
+                const kmlEnd = decoded.lastIndexOf('</kml>');
+                if (kmlStart !== -1 && kmlEnd !== -1) {
+                  const kmlText = decoded.slice(kmlStart, kmlEnd + 6);
+                  const ok = parseKmlTextAndRender(kmlText, file.name, true);
+                  if (!ok) showToast('ไม่พบข้อมูลแนวเขตในไฟล์ KMZ');
+                } else {
+                  showToast('ไฟล์ KMZ บีบอัดแบบ Deflate กรุณาแตกไฟล์เป็น .KML ก่อนอัปโหลด');
+                }
+              }
+            } catch (err) {
+              showToast('เกิดข้อผิดพลาดในการอ่านไฟล์');
+            } finally {
+              e.target.value = '';
+            }
+          });
+        }
+
         TIME_BANDS.forEach((mins) => {
           document.getElementById(`chkRing${mins}`).addEventListener('change', (e) => {
             if (e.target.checked) map.addLayer(ringLayerGroups[mins]);
@@ -1742,7 +2053,7 @@
           const collection = {
             type: 'FeatureCollection',
             metadata: {
-              title: 'แผนที่วิเคราะห์เขตสถานีดับเพลิง เทศบาลนครนครราชสีมา (อ้างอิง เขต.jpg)',
+              title: 'แผนที่แสดงเขตสถานีดับเพลิงและวิเคราะห์เวลาปฏิบัติการ เทศบาลนครนครราชสีมา',
               municipalTotalAreaSqKm: OFFICIAL_MUNICIPAL_AREA_SQKM,
               speedKmh: currentSpeedKmh,
               detourFactor: DETOUR_FACTOR,
@@ -1769,6 +2080,8 @@
         renderServiceZoneLayer();
         renderStationsAndSidebar();
         renderIsochronesAndAnalysis(currentSpeedKmh);
+        // พยายามดึงแนวเขตล่าสุดจากลิงก์ Google My Maps อัตโนมัติเมื่อเปิดหน้าเว็บ
+        syncFromGoogleMyMaps(DEFAULT_MY_MAPS_ID, true);
       }
 
       if (document.readyState === 'loading') {
